@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>과제 모아보기 - 통합 강의 과제 대시보드</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="app-root">
+
+    <!-- 1. 로그인 뷰 (view-login) -->
+    <div id="view-login" class="view-container">
+      <div class="auth-wrapper">
+        <div class="glass-panel auth-card">
+          <div class="auth-header">
+            <div class="auth-logo">과제 모아보기</div>
+            <p>여러 강의의 과제 현황을 한눈에 관리하세요</p>
+          </div>
+          <form id="form-login">
+            <div class="form-group">
+              <label for="login-username">아이디 (이메일)</label>
+              <input type="email" id="login-username" class="input-field" placeholder="example@email.com" required autocomplete="username">
+            </div>
+            <div class="form-group">
+              <label for="login-password">비밀번호</label>
+              <input type="password" id="login-password" class="input-field" placeholder="••••••••" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">로그인</button>
+          </form>
+          <div class="auth-footer">
+            <span>계정이 없으신가요? <a href="#" id="go-to-register">회원가입</a></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. 회원가입 뷰 (view-register) -->
+    <div id="view-register" class="view-container">
+      <div class="auth-wrapper">
+        <div class="glass-panel auth-card">
+          <div class="auth-header">
+            <div class="auth-logo">회원가입</div>
+            <p>과제 모아보기 서비스를 시작하기 위해 계정을 생성합니다</p>
+          </div>
+          <form id="form-register">
+            <div class="form-group">
+              <label for="reg-username">아이디 (이메일)</label>
+              <input type="email" id="reg-username" class="input-field" placeholder="example@email.com" required autocomplete="username">
+            </div>
+            <div class="form-group">
+              <label for="reg-password">비밀번호</label>
+              <input type="password" id="reg-password" class="input-field" placeholder="비밀번호 입력 (8자 이상)" required autocomplete="new-password">
+            </div>
+            <div class="form-group">
+              <label for="reg-phone">휴대폰 번호</label>
+              <div style="display: flex; gap: 0.5rem;">
+                <input type="tel" id="reg-phone" class="input-field" style="flex: 1;" placeholder="01012345678" required>
+                <button type="button" id="btn-request-sms" class="btn btn-secondary">본인인증</button>
+              </div>
+              <small id="phone-verified-status" style="margin-top: 0.35rem; font-size: 0.8rem; color: var(--color-overdue);">⚠️ 본인인증 완료가 필요합니다.</small>
+            </div>
+            <button type="submit" id="btn-submit-register" class="btn btn-primary" style="width: 100%; margin-top: 1rem;" disabled>가입 완료 및 대학 선택으로 이동</button>
+          </form>
+          <div class="auth-footer">
+            <span>이미 계정이 있으신가요? <a href="#" id="go-to-login">로그인</a></span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. 대학교 선택 뷰 (view-select-univ) -->
+    <div id="view-select-univ" class="view-container">
+      <div class="auth-wrapper">
+        <div class="glass-panel auth-card">
+          <div class="auth-header">
+            <div class="auth-logo">대학교 연동</div>
+            <p>소속 대학교를 선택하세요 (현재 1차 MVP 대상 대학만 지원 가능)</p>
+          </div>
+          <div class="univ-list" id="university-list-container">
+            <!-- Dynamically populated from JS -->
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 4. LMS 연동 뷰 (view-link-lms) -->
+    <div id="view-link-lms" class="view-container">
+      <div class="auth-wrapper">
+        <div class="glass-panel auth-card">
+          <div class="auth-header">
+            <div class="auth-logo">LMS 계정 연결</div>
+            <p>과제 데이터를 동기화하기 위해 LMS 학번 정보가 필요합니다.</p>
+            <small style="color: var(--color-muted); display: block; margin-top: 0.5rem;">💡 입력하신 비밀번호는 AES-256 규격으로 안전하게 암호화되어 저장됩니다.</small>
+          </div>
+          <form id="form-link-lms">
+            <div class="form-group">
+              <label for="lms-id">LMS 학번/ID</label>
+              <input type="text" id="lms-id" class="input-field" placeholder="학번 또는 아이디 입력" required>
+            </div>
+            <div class="form-group">
+              <label for="lms-password">LMS 비밀번호</label>
+              <input type="password" id="lms-password" class="input-field" placeholder="포털 비밀번호 입력" required autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">연결 및 동기화</button>
+          </form>
+          <div class="auth-footer">
+            <a href="#" id="skip-lms-link">다음에 연결하기 (건너뛰기)</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5. 동기화 중 로딩 화면 (view-syncing) -->
+    <div id="view-syncing" class="view-container">
+      <div class="auth-wrapper">
+        <div class="glass-panel auth-card">
+          <div class="sync-loader-wrapper">
+            <div class="sync-spinner-outer">
+              <div class="sync-spinner-ring"></div>
+              <div class="sync-spinner-ring"></div>
+              <div class="sync-spinner-ring"></div>
+            </div>
+            <div id="sync-status-msg" class="sync-status-msg">LMS 서버 접속 중...</div>
+            <div id="sync-status-detail" class="sync-status-detail">학교 통합 인증 정보를 검증하고 있습니다.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. 메인 대시보드 뷰 (view-dashboard) -->
+    <div id="view-dashboard" class="view-container">
+      <div class="dashboard-container">
+        
+        <!-- 사이드바 -->
+        <aside class="dashboard-sidebar">
+          <div>
+            <div class="sidebar-header">
+              <div class="sidebar-logo">과제 모아보기</div>
+              <div class="sidebar-user">
+                <h4 id="sidebar-user-email">user@email.com</h4>
+                <span id="sidebar-user-univ">한국대학교 연동됨</span>
+              </div>
+            </div>
+            <nav class="sidebar-nav">
+              <div class="sidebar-nav-item active" id="nav-dashboard">📊 통합 대시보드</div>
+              <div class="sidebar-nav-item" id="nav-settings">⚙️ LMS 및 계정 설정</div>
+            </nav>
+          </div>
+          <div class="sidebar-footer">
+            <button class="btn btn-secondary" id="btn-logout" style="width: 100%;">로그아웃</button>
+          </div>
+        </aside>
+
+        <!-- 메인 콘텐츠 영역 -->
+        <main class="dashboard-content">
+          
+          <!-- [Sub-View 1] 대시보드 메인 뷰 -->
+          <div id="sub-view-dashboard-main">
+            <div class="content-header">
+              <div>
+                <h2>통합 과제 보드</h2>
+              </div>
+              <div class="header-controls">
+                <span id="last-sync-time" class="last-sync-tag">마지막 동기화: -</span>
+                <button id="btn-refresh" class="btn btn-primary">🔄 최신 정보 동기화</button>
+              </div>
+            </div>
+
+            <!-- 통계 요약 카드 그리드 -->
+            <div class="summary-grid">
+              <div class="glass-panel summary-card overdue" id="stat-overdue-card">
+                <span>기한 초과</span>
+                <h3 id="stat-overdue-count">0</h3>
+              </div>
+              <div class="glass-panel summary-card urgent" id="stat-urgent-card">
+                <span>24시간 이내 마감</span>
+                <h3 id="stat-urgent-count">0</h3>
+              </div>
+              <div class="glass-panel summary-card pending" id="stat-pending-card">
+                <span>미제출 과제</span>
+                <h3 id="stat-pending-count">0</h3>
+              </div>
+              <div class="glass-panel summary-card submitted" id="stat-submitted-card">
+                <span>제출 완료</span>
+                <h3 id="stat-submitted-count">0</h3>
+              </div>
+            </div>
+
+            <!-- 필터 및 정렬 바 -->
+            <div class="filter-bar">
+              <div class="filter-left">
+                <select id="filter-course" class="select-filter">
+                  <option value="all">전체 수강 과목</option>
+                  <!-- Dynamically populated from JS -->
+                </select>
+                <select id="filter-status" class="select-filter">
+                  <option value="all">전체 제출 상태</option>
+                  <option value="not_submitted">미제출 과제만</option>
+                  <option value="submitted">제출 완료만</option>
+                  <option value="overdue">기한 초과만</option>
+                </select>
+              </div>
+              <div class="filter-right">
+                <select id="sort-order" class="select-filter">
+                  <option value="due_asc">마감일 임박순</option>
+                  <option value="due_desc">마감일 먼 순</option>
+                  <option value="course_name">과목명 가나다순</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 과제 리스트 컨테이너 -->
+            <div class="assignment-grid" id="assignment-list-container">
+              <!-- Dynamically populated from JS -->
+            </div>
+          </div>
+
+          <!-- [Sub-View 2] 계정 및 LMS 설정 뷰 -->
+          <div id="sub-view-settings" style="display: none;">
+            <div class="content-header">
+              <h2>계정 및 LMS 연동 설정</h2>
+            </div>
+            
+            <div class="settings-container">
+              
+              <!-- LMS 연동 관리 카드 -->
+              <div class="glass-panel settings-card">
+                <h3>🔗 LMS 시스템 연동 정보</h3>
+                <div id="lms-settings-connected">
+                  <div class="settings-info-row">
+                    <span>연동 대학교</span>
+                    <span id="settings-univ-name">-</span>
+                  </div>
+                  <div class="settings-info-row">
+                    <span>연동 학번/ID</span>
+                    <span id="settings-lms-id">-</span>
+                  </div>
+                  <div class="settings-info-row">
+                    <span>최종 동기화 시각</span>
+                    <span id="settings-lms-sync-time">-</span>
+                  </div>
+                  <div class="settings-info-row">
+                    <span>동기화 상태</span>
+                    <span id="settings-lms-sync-status" class="status-badge">-</span>
+                  </div>
+                  
+                  <div style="display: flex; gap: 0.75rem; margin-top: 1.5rem;">
+                    <button id="btn-relink-lms" class="btn btn-secondary">✏️ 연동 정보 변경</button>
+                    <button id="btn-disconnect-lms" class="btn btn-secondary" style="border-color: rgba(239, 68, 68, 0.4); color: hsl(0, 84%, 75%);">❌ 연동 해제</button>
+                  </div>
+                </div>
+                
+                <div id="lms-settings-disconnected" style="display: none; text-align: center; padding: 1.5rem 0;">
+                  <p style="color: var(--text-sub); margin-bottom: 1.25rem;">현재 연동된 대학교 LMS 계정이 없습니다. 과제를 수집하려면 계정을 연결해 주세요.</p>
+                  <button id="btn-connect-lms-now" class="btn btn-primary">🔗 LMS 계정 연결하기</button>
+                </div>
+              </div>
+
+              <!-- 비밀번호 변경 / 회원 데이터 관리 카드 -->
+              <div class="glass-panel settings-card">
+                <h3>👤 비밀번호 변경</h3>
+                <form id="form-change-password" style="max-width: 400px;">
+                  <div class="form-group">
+                    <label for="change-pwd-current">현재 비밀번호</label>
+                    <input type="password" id="change-pwd-current" class="input-field" placeholder="••••••••" required autocomplete="current-password">
+                  </div>
+                  <div class="form-group">
+                    <label for="change-pwd-new">새 비밀번호</label>
+                    <input type="password" id="change-pwd-new" class="input-field" placeholder="••••••••" required autocomplete="new-password">
+                  </div>
+                  <button type="submit" class="btn btn-primary">비밀번호 변경 적용</button>
+                </form>
+              </div>
+
+            </div>
+          </div>
+
+        </main>
+      </div>
+    </div>
+
+  </div> <!-- #app-root -->
+
+  <!-- 본인인증 (SMS 인증) 모의 팝업 모달 -->
+  <div id="sms-modal" class="modal-overlay">
+    <div class="glass-panel modal-content">
+      <h3 style="margin-bottom: 0.75rem;">💬 휴대폰 본인 인증</h3>
+      <p style="font-size: 0.9rem; color: var(--text-sub); margin-bottom: 1.25rem;">
+        입력하신 번호로 발송된 6자리 인증번호를 입력하세요. <br/>
+        <strong style="color: var(--primary-color);">모의 인증번호: [123456]</strong>
+      </p>
+      <div class="form-group">
+        <label for="sms-code">인증번호 (6자리)</label>
+        <input type="text" id="sms-code" class="input-field" placeholder="123456" maxlength="6" style="text-align: center; font-size: 1.25rem; letter-spacing: 0.3em;" required>
+      </div>
+      <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1rem;">
+        <button type="button" id="btn-cancel-sms" class="btn btn-secondary">취소</button>
+        <button type="button" id="btn-verify-sms" class="btn btn-primary">인증 완료</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
